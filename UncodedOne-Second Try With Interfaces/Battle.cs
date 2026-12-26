@@ -4,6 +4,9 @@ using UncodedOne_Second_Try_With_Interfaces;
 public class Battle
 {
     //fields
+    private Character _currentCharacter;
+
+    private int _currentIndex;
 
     //properties
     public bool IsOver
@@ -21,9 +24,23 @@ public class Battle
     public Party Monsters { get; }
     public List<Party> Parties { get; set; }
 
+
+    //NEW CODE WRITTEN 12/23/2026
+
     //NEW PROPERTY FOR UI TO WORK:
-    //this field tracks who the currentCharacter it is that is acting.
-    public Character CurrentCharacter { get; set; }
+    //this field tracks who the current character it is that is acting.
+    //restrict writes to this property to inside the Battle class only by making its setter private.
+    public Character CurrentCharacter { get; private set; }
+
+    public Character NextCharacter { get; private set; }
+
+    //events
+    //this is an event with a parameter, which is why <Character> is written below.
+    //not all events have to have parameters and most use a pre-defined delegate type like
+    //Action, which has no parameters.
+    //but events can supply data as arguments to their listeners by using a delegate type that
+    //includes parameters, like below. Where the delegate type is Action and the paramenter is Character.
+    public event Action <Character> CharacterTurnChanged;
 
 
     //constructor
@@ -34,12 +51,54 @@ public class Battle
         Heroes = heroes;
         Monsters = monsters;
         Parties = new List<Party> { Heroes, Monsters };
-
-        CurrentCharacter = Heroes.Characters[0];
     }
 
     //LOOP FOR BATTLES
     //methods
+
+    //NEW CODE WRITTEN 12/23/2026
+    //goal: break RunBattle() method into smaller methods responsible for managing individual turns
+    //rather than continuously executing the entire battle.
+    //when RunIndividualTurn is called, it takes a character, makes it that character's turn,
+    //and then performs some TBD actions, then makes that it no longer that character's turn.
+    public void RunIndividualTurn(Character currentCharacter)
+    {
+        currentCharacter.IsTurn = true;
+
+        //assign the passed in character to the CurrentCharacter property
+        CurrentCharacter = currentCharacter;
+
+        //FIRES the event of the characters turn changing
+        CharacterTurnChanged(currentCharacter);
+
+        //how does this method know which button the player clicked?
+        //by listening to which button the human played clicked?
+
+    }
+    public void StartBattle()
+    {
+        Character? firstCharacter = GetStartingCharacter();
+        RunIndividualTurn(firstCharacter);
+    }
+
+    public Character? GetStartingCharacter()
+    {
+        _currentIndex = 0;
+        return Heroes.Characters.First();
+    }
+    public Character? GetNextCharacter(Character character)
+    {
+
+        //stay in bounds of the length of the List of Characters
+        if (_currentIndex + 1 < GetPartyFor(character).Characters.Count)
+        {
+            //get the next Character element in that party List
+            NextCharacter = GetPartyFor(character).Characters[_currentIndex + 1];
+            return NextCharacter;
+        }
+        return null;
+    }
+
     public void RunBattle() 
     {
         while (!IsOver)
@@ -51,8 +110,7 @@ public class Battle
                     //track that it is this character's turn
                     character.IsTurn = true;
 
-                    //this allows the GameUI class to know who the current character acting is.
-                    CurrentCharacter = character;
+
 
                     //before a character gets their turn, display the overall status of the battle.
 
@@ -76,7 +134,7 @@ public class Battle
                     //so below, this means an object of the current battle. this passes the current battle object
                     //into both ChooseAction and PerformAction so those methods can change the battle's current state.
                     
-                    //party.Player.ChooseAction(this, character).PerformAction(this, character);
+                    party.Player.ChooseAction(this, character).PerformAction(this, character);
 
 
                     character.IsTurn = false;

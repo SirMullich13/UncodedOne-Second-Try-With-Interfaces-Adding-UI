@@ -16,7 +16,7 @@ namespace GameUI
             ApplicationConfiguration.Initialize();
             //create the players
             IPlayer player1 = new HumanPlayer();
-            IPlayer player2 = new ComputerPlayer();
+            IPlayer player2 = new HumanPlayer();
 
             //create your parties and add characters
             Party heroes = new Party();
@@ -27,11 +27,26 @@ namespace GameUI
 
             Battle battle = new Battle(player1, player2, heroes, monsters);
 
-            Application.Run(new GameUI(battle));
-            battle.RunBattle();
-            
+            //NEW CODE WRITTEN 12/23/2026
+            GameUI newGame = new GameUI(battle);
 
+            //GAME EXECUTION
+            //StartBattle() calls RunIndividualTurn() on the first character 
+            battle.StartBattle();
+
+            //<listen for which button is clicked>
+            //<execute that button's logic>
+            newGame.UpdateUI();
+
+            //<go to the next character in the party>
+            battle.GetNextCharacter(battle.NextCharacter);
+            battle.RunIndividualTurn(battle.NextCharacter);
+        
+            Application.Run(newGame);
+            //NOTHING BELOW APPLICATION.RUN WILL EXECUTE UNTIL THE GAMEUI WINDOW CLOSES.
         }
+        //<unsubscribe from the event CharacterTurnChanged?>
+
 
     }
 }

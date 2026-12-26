@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Design;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,10 +15,6 @@ namespace GameUI
     public partial class GameUI : Form
     {
         //fields
-        //Store the Player (or IPlayer), as a private field on GameUI, initialize it when the form/battle starts,
-        //and read/update it inside event handlers.
-        //private readonly IPlayer _player; //make it read only since it's a field we don't want to change after construction.
-
         private Battle _battle;
 
 
@@ -27,33 +24,33 @@ namespace GameUI
         public GameUI(Battle battle)
         {
             InitializeComponent();
-
             _battle = battle;
-
     
             //instantiate a new HumanPlayer object
             HumanPlayer player = new HumanPlayer();
 
-            //initialize the value for the _currentCharacter field.
-            //the _currentCharacter should be whose IsTurn property is true.
-            //_currentCharacter = _battle.Heroes.Characters[0];
-
-            
+            //NEW CODE WRITTEN 12/23/2026
+            //SUBSCRIBES the HandleCharacterTurnChanged method to the event
+            //+= here is not doing math. += is the event subscription operator
+            _battle.CharacterTurnChanged += HandleCharacterTurnChanged;
         }
 
-        //UPDATE TURN method
+        //methods
 
-        private void UpdateTurn()
+        //NEW CODE WRITTEN 12/23/2026
+        //attach the event CharacterTurnChanged to the method below.
+        private void HandleCharacterTurnChanged(Character currentCharacter)
         {
-            if (_battle.CurrentCharacter.IsTurn)
-            {
-                lblActionConfirmation.Text = "It is" + _battle.CurrentCharacter.CharacterName.ToString() + "turn";
-            }
+            //end the current character's turn
+            currentCharacter.IsTurn = false;
+            lblActionConfirmation.Text = "Turn ended:" + $" {currentCharacter.CharacterName.ToString()}";
         }
 
         //UPDATE UI method
-        private void UpdateUI()
+        public void UpdateUI()
         {
+            
+
             //this method should also update currentHP of ALL characters on the screen
             lblHero1CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
             lblHero2CurrentHP.Text = _battle.Heroes.Characters[1].CurrentHitPoints.ToString();
@@ -110,14 +107,10 @@ namespace GameUI
             UpdateUI(_battle);
             */
 
-            
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
             attack.PerformAction(_battle, _battle.CurrentCharacter);
-            UpdateUI();
-            UpdateTurn();
-
-
+            
         }
 
         private void lblCharacterIsTurn_Click(object sender, EventArgs e)
