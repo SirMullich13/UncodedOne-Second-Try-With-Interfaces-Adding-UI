@@ -84,7 +84,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
         {
             get
             {
-                return 5;
+                return 3;
             }
         }
 
@@ -122,7 +122,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
         public override int MaxHitPoints
         {
             get
-            { return 5; }
+            { return 3; }
         }
 
         //the skeleton has its own, unique standard attack

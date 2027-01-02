@@ -23,6 +23,13 @@ namespace GameUI
 
             //HEROES PARTY SETUP
             Party heroes = new Party();
+
+            //NEW CODE WRITTEN 1/1/2027
+            //this party holds dead hero Characters so their stats are accessible later in the UI
+            Party defeatedHeroes = new Party();
+            Party defeatedMonsters = new Party();
+
+
             heroes.Characters.Add(new TrueProgrammer("BRIAN", null));
             heroes.Characters.Add(new Skeleton(null));
 
@@ -37,7 +44,7 @@ namespace GameUI
             monsters.Characters.Add(new Skeleton(new Dagger()));
 
 
-            Battle battle = new Battle(player1, player2, heroes, monsters);
+            Battle battle = new Battle(player1, player2, heroes, monsters, defeatedHeroes, defeatedMonsters);
             GameUI newGame = new GameUI(battle);
 
 

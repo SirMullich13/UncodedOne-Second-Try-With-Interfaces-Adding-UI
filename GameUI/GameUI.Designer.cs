@@ -49,6 +49,7 @@
             btnGearBasedAttack = new Button();
             lblCharacterEquippedGear = new Label();
             lblGameOverAnnouncer = new Label();
+            lblTargetCharacterDefeated = new Label();
             SuspendLayout();
             // 
             // lblHeroPartyChar1
@@ -134,7 +135,7 @@
             // 
             // btnStartGame
             // 
-            btnStartGame.Location = new Point(595, 685);
+            btnStartGame.Location = new Point(652, 725);
             btnStartGame.Margin = new Padding(3, 4, 3, 4);
             btnStartGame.Name = "btnStartGame";
             btnStartGame.Size = new Size(166, 29);
@@ -172,7 +173,7 @@
             // 
             // btnStandardAtk
             // 
-            btnStandardAtk.Location = new Point(52, 432);
+            btnStandardAtk.Location = new Point(52, 498);
             btnStandardAtk.Name = "btnStandardAtk";
             btnStandardAtk.Size = new Size(205, 34);
             btnStandardAtk.TabIndex = 13;
@@ -182,7 +183,7 @@
             // 
             // btnDoNothing
             // 
-            btnDoNothing.Location = new Point(52, 497);
+            btnDoNothing.Location = new Point(52, 562);
             btnDoNothing.Name = "btnDoNothing";
             btnDoNothing.Size = new Size(205, 34);
             btnDoNothing.TabIndex = 14;
@@ -192,11 +193,11 @@
             // 
             // btnEquipGear
             // 
-            btnEquipGear.Location = new Point(52, 563);
+            btnEquipGear.Location = new Point(52, 630);
             btnEquipGear.Name = "btnEquipGear";
             btnEquipGear.Size = new Size(205, 34);
             btnEquipGear.TabIndex = 15;
-            btnEquipGear.Text = "Equip [Gear]";
+            btnEquipGear.Text = "Equip Gear";
             btnEquipGear.UseVisualStyleBackColor = true;
             btnEquipGear.Click += btnEquipGear_Click;
             // 
@@ -211,11 +212,11 @@
             // 
             // btnGearBasedAttack
             // 
-            btnGearBasedAttack.Location = new Point(52, 626);
+            btnGearBasedAttack.Location = new Point(52, 693);
             btnGearBasedAttack.Name = "btnGearBasedAttack";
             btnGearBasedAttack.Size = new Size(205, 34);
             btnGearBasedAttack.TabIndex = 17;
-            btnGearBasedAttack.Text = "[EquippedGear] Attack";
+            btnGearBasedAttack.Text = "Gear Attack";
             btnGearBasedAttack.UseVisualStyleBackColor = true;
             btnGearBasedAttack.Click += btnGearBasedAttack_Click;
             // 
@@ -231,11 +232,20 @@
             // lblGameOverAnnouncer
             // 
             lblGameOverAnnouncer.AutoSize = true;
-            lblGameOverAnnouncer.Location = new Point(52, 379);
+            lblGameOverAnnouncer.Location = new Point(52, 450);
             lblGameOverAnnouncer.Name = "lblGameOverAnnouncer";
             lblGameOverAnnouncer.Size = new Size(122, 25);
             lblGameOverAnnouncer.TabIndex = 19;
             lblGameOverAnnouncer.Text = "[battle.IsOver]";
+            // 
+            // lblTargetCharacterDefeated
+            // 
+            lblTargetCharacterDefeated.AutoSize = true;
+            lblTargetCharacterDefeated.Location = new Point(52, 393);
+            lblTargetCharacterDefeated.Name = "lblTargetCharacterDefeated";
+            lblTargetCharacterDefeated.Size = new Size(425, 25);
+            lblTargetCharacterDefeated.TabIndex = 20;
+            lblTargetCharacterDefeated.Text = "[TargetCharacter.CharacterName] has been defeated!";
             // 
             // GameUI
             // 
@@ -243,6 +253,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1609, 792);
+            Controls.Add(lblTargetCharacterDefeated);
             Controls.Add(lblGameOverAnnouncer);
             Controls.Add(lblCharacterEquippedGear);
             Controls.Add(btnGearBasedAttack);
@@ -293,6 +304,7 @@
         private Button btnGearBasedAttack;
         private Label lblCharacterEquippedGear;
         private Label lblGameOverAnnouncer;
+        private Label lblTargetCharacterDefeated;
     }
 }
 

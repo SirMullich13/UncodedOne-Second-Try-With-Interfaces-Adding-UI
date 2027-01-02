@@ -42,6 +42,10 @@ namespace UncodedOne_Second_Try_With_Interfaces
         //properties
         public int AttackDamage { get; }
 
+        //NEW CODE WRITTEN 1/1/2027
+        //events 
+        public event Action<Character> CharacterUsedStandardAttack;
+
         //constructor
         //when you create a new AttackAction object, you need to provide its attack and target.
         public AttackAction(IAttack attack, Character target)
@@ -73,7 +77,6 @@ namespace UncodedOne_Second_Try_With_Interfaces
                 //you remove a Character at index 0 with Remove(item), the Character item formerly at index 1
                 //shifts left to index 0, and the List<Characters> Count drops from 2 to 1.
                 battle.GetPartyFor(_target).Characters.Remove(_target);
-
 
                 //display text to illustrate character being removed from game.
                 //Console.WriteLine($"{_target.CharacterName} has been defeated!");
@@ -164,6 +167,9 @@ namespace UncodedOne_Second_Try_With_Interfaces
 
         //properties
         //events
+        //NEW CODE WRITTEN 1/1/2027
+        public event Action<Character>? CharacterDefeatedByGearAttack;
+
         //NEW CODE WRITTEN 12/29/2026
         //this event captures when a character uses an equipped gear's attack
         public event Action<Character>? CharacterUsedGearAttack;
@@ -195,7 +201,6 @@ namespace UncodedOne_Second_Try_With_Interfaces
                     //FIRES the event of attacking with gear
                     CharacterUsedGearAttack?.Invoke(character);
 
-
                     //Console.WriteLine($"{character.CharacterName} used {_attack.AttackName} on {_target.CharacterName}");
                     //Console.WriteLine($"{_attack.AttackName} dealt {data.DamageDealt} damage to {_target.CharacterName}");
                     //Console.WriteLine($"{_target.CharacterName} is now at {_target.CurrentHitPoints}/{_target.MaxHitPoints} HP.");
@@ -204,12 +209,37 @@ namespace UncodedOne_Second_Try_With_Interfaces
                 //if character is dead, remove them from the game.
                 if (!_target.IsAlive)
                 {
+
                     //get the target's party and remove the target from that party's list of characters.
+                    //Remove method modifies the target's Party List of characters collection.
+                    //specifically the Remove method changes the target's List<Characters> Count from 2 to 1.
+                    //and the target's Party has the Character formerly at index 1 moves to index 0.
+
+
+                    //NEW CODE WRITTEN 1/1/2027
+                    //if the dead Character is in Heroes party, add them to the DefeatedHeroes Party
+                    if (battle.GetPartyFor(_target) == battle.Heroes)
+                    {
+                        battle.DefeatedHeroes.Characters.Add(_target);
+                    }
+                    //otherwise add the dead Character to the DefeatedMonsters Party
+                    else battle.DefeatedMonsters.Characters.Add(_target);
+                    
+
+                    //remove the Character from their respective Party's collection
                     battle.GetPartyFor(_target).Characters.Remove(_target);
+                    //now the hero Skeleton is at index 0...
+
+
+                    //NEW CODE WRITTEN 1/1/2027
+                    //FIRE the event of a character being defeated (reduced to 0 CurrentHP)
+                    //the target is defeated, not the character making the gear attack
+                    CharacterDefeatedByGearAttack?.Invoke(_target);
+
 
                     //display text to illustrate character being removed from game.
-                    Console.WriteLine($"{_target.CharacterName} has been defeated!");
-                    Console.WriteLine();
+                    //Console.WriteLine($"{_target.CharacterName} has been defeated!");
+                    //Console.WriteLine();
                 }
             }
         }

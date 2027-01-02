@@ -35,11 +35,6 @@ namespace GameUI
             //instantiate a new HumanPlayer object
             HumanPlayer player = new HumanPlayer();
 
-
-            //NEW CODE WRITTEN 12/30/2026
-            _battle.HeroesWon += HandleGameOver;
-
-
             //NEW CODE WRITTEN 12/23/2026
             //SUBSCRIBES the HandleCharacterTurnChanged method to the event
             //+= here is not doing math. += is the event subscription operator
@@ -81,15 +76,31 @@ namespace GameUI
                 $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}" + " is now at" +
                 $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CurrentHitPoints} /" +
                 $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].MaxHitPoints} HP";
-
         }
 
         //NEW CODE WRITTEN 12/30/2026
-        //this is the event handler that listens to when either the heroes or monsters party wins the battle
-        //and displays that message to the UI control Label
-        public void HandleGameOver(Battle battle)
+        public void CheckForWinner()
         {
-            lblGameOverAnnouncer.Text = "The heroes win. The Uncoded One was defeated!";
+            if (_battle.Monsters.Characters.Count == 0)
+            {
+                _battle.IsOver = true;
+                lblGameOverAnnouncer.Text = "The heroes win. The Uncoded One was defeated!";
+            }
+            else if (_battle.Heroes.Characters.Count == 0)
+            {
+                _battle.IsOver = false;
+                lblGameOverAnnouncer.Text = "The monsters win. The Uncoded One was defeated!";
+            }
+            else return;
+        }
+
+        //NEW CODE WRITTEN 1/1/2027
+        //this is the event handler method that listens to when a character is killed by a gear attack
+        //i.e. reduced to 0 CurrentHP, and displays that message to the UI control Label
+        public void HandleCharacterDefeatedByGearAttack(Character targetCharacter)
+        {
+            //Console.WriteLine($"{_target.CharacterName} has been defeated!");
+            lblTargetCharacterDefeated.Text = $"{targetCharacter.CharacterName} has been defeated!";
         }
 
 
@@ -135,7 +146,30 @@ namespace GameUI
         //UPDATE UI method
         public void UpdateUI()
         {
-            if (!_battle.IsOver && _battle.Heroes.Characters.Count == 2)
+            if (_battle.IsOver)
+            {
+                lblMonster1CurrentHP.Text = _battle.DefeatedMonsters.Characters[0].CurrentHitPoints.ToString();
+                MessageBox.Show($"Enemy Skeleton CurrentHP: {lblMonster1CurrentHP.Text}");
+                //NEW CODE WRITTEN 1/1/2027
+                CheckForWinner();
+            }
+            else if (_battle.Heroes.Characters.Count == 1)
+            {
+                //this method should also update currentHP of ALL characters on the screen
+                lblHero1CurrentHP.Text = _battle.DefeatedHeroes.Characters[0].CurrentHitPoints.ToString();
+
+                //this is now the hero Skeleton's CurrentHP
+                lblHero2CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
+
+                //NEW CODE WRITTEN 1/1/2027
+                //print debugging by temporarily suspending the program with a Message Box
+                MessageBox.Show($"Brian's CurrentHP: {lblHero1CurrentHP.Text}");
+                MessageBox.Show($"Hero Skeleton CurrentHP: {lblHero2CurrentHP.Text}");
+
+                //update the UI to show the results of the attackAction (i.e. HP decremented)
+                lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
+            }
+            else if (_battle.Heroes.Characters.Count == 2 && _battle.Monsters.Characters.Count > 0)
             {
                 //this method should also update currentHP of ALL characters on the screen
                 lblHero1CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
@@ -144,14 +178,13 @@ namespace GameUI
                 //update the UI to show the results of the attackAction (i.e. HP decremented)
                 lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
             }
-            else
-                //NEW CODE WRITTEN 12/30/2026
-                //now the heroes Skeleton has moved from Characters[1] to Characters[0]
-                lblHero2CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
-
-                //update the UI to show the results of the attackAction (i.e. HP decremented)
-                lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
-             
+            else if (_battle.Monsters.Characters.Count == 0)
+            {
+                //NEW CODE WRITTEN 1/1/2027
+                //print debugging by temporarily suspending the program with a Message Box
+                MessageBox.Show($"Enemy Skeleton CurrentHP: {lblMonster1CurrentHP.Text}");
+                lblMonster1CurrentHP.Text = _battle.DefeatedMonsters.Characters[0].CurrentHitPoints.ToString();
+            }
         }
 
         private void btnStartGame_Click(object sender, EventArgs e)
@@ -159,6 +192,9 @@ namespace GameUI
             //when the game starts, the current HP of all characters should be displayed. UpdateUI() does this.
             //calling UpdateUI() here removes duplicate code.
             UpdateUI();
+
+            //remove text from the game over Label that displays in UI
+            lblGameOverAnnouncer.Text = "";
 
             //remove text from the Label where "CharacterName did NOTHING" displays in UI
             lblCharacterDidNothing.Text = "";
@@ -197,6 +233,9 @@ namespace GameUI
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
             attack.PerformAction(_battle, _battle.CurrentCharacter);
+
+
+            CheckForWinner();
 
             UpdateUI();
 
@@ -265,7 +304,13 @@ namespace GameUI
             //SUBSCRIBE the HandleCharacterUsedGearAttack method to the event
             gearBasedAttack.CharacterUsedGearAttack += HandleCharacterUsedGearAttack;
 
+            //NEW CODE WRITTEN 1/1/2027
+            gearBasedAttack.CharacterDefeatedByGearAttack += HandleCharacterDefeatedByGearAttack;
+
+
             gearBasedAttack.PerformAction(_battle, _battle.CurrentCharacter);
+
+            CheckForWinner();
 
             UpdateUI();
 
@@ -308,6 +353,5 @@ namespace GameUI
             //HandleCharacterTurnChanged() handles and updates UI to display which character's turn it is.
         }
 
-       
     }
 }

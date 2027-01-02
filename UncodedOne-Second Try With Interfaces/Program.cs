@@ -140,7 +140,7 @@ using UncodedOne_Second_Try_With_Interfaces;
         heroes.Player = player1; //assign heroes player to player1 if user chose gameplay mode 1 or 2 (but no 3).
         monsters.Player = player2; //assign monsters player to player2 if user chose gameplay mode 2 or 3 (but not 1).
 
-        Battle battle = new Battle(player1, player2, heroes, monsters); //create a new Battle object w/heroes and the current monster party.
+        //Battle battle = new Battle(player1, player2, heroes, monsters); //create a new Battle object w/heroes and the current monster party.
 
         //create a new UberConsole
         UberConsole uberConsole = new UberConsole();

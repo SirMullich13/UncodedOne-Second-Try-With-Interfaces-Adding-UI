@@ -1,10 +1,12 @@
 ﻿// See https://aka.ms/new-console-template for more information
+using System.ComponentModel.Design;
 using UncodedOne_Second_Try_With_Interfaces;
 
 public class Battle
 {
     //fields
     //properties
+
     public bool IsOver
     {
         get
@@ -13,7 +15,18 @@ public class Battle
             //if either party has 0 characters, evaluates to true. If not, evaluate to false;
             return Heroes.Characters.Count == 0 || Monsters.Characters.Count == 0;
         }
+        set
+        {
+           
+        }
+
     }
+
+    //NEW CODE WRITTEN 1/1/2027
+    public Party DefeatedHeroes { get; }
+    public Party DefeatedMonsters { get; }
+
+
     public IPlayer Player1 { get; }
     public IPlayer Player2 { get; }
     public Party Heroes { get; }
@@ -52,13 +65,18 @@ public class Battle
     public event Action<ButtonActionType> ButtonClicked;
 
     //constructor
-    public Battle(IPlayer player1, IPlayer player2, Party heroes, Party monsters)
+    public Battle(IPlayer player1, IPlayer player2, Party heroes, Party monsters, Party defeatedHeroes, Party defeatedMonsters)
     {
         Player1 = player1;
         Player2 = player2;
         Heroes = heroes;
         Monsters = monsters;
-        Parties = new List<Party> { Heroes, Monsters };     
+
+        //NEW CODE WRITTEN 1/1/2027
+        DefeatedHeroes = defeatedHeroes;
+        DefeatedMonsters = defeatedMonsters;
+
+        Parties = new List<Party> { Heroes, Monsters, DefeatedHeroes, DefeatedMonsters };     
     }
 
     //LOOP FOR BATTLES
@@ -81,23 +99,7 @@ public class Battle
     //advance to the next character's turn - Done (AdvanceTurn)
 
 
-    //NEW CODE WRITTEN 12/30/2026
-    public void CheckBattleIsOver(Battle battle)
-    {
-        if (battle.IsOver)
-        {
-            if (Heroes.Characters.Count > 0)
-            {
-                //display "The heroes win. The Uncoded One was defeated!" to UI
-                //FIRES event of heroes winning
-                HeroesWon?.Invoke(battle);
-            }
-            else //display "The heroes lose. The Uncoded One's forces have prevailed..."
-                //FIRES event of monsters winning
-                MonstersWon?.Invoke(battle);
-                return;
-        }
-    }
+    
 
     //Gemini AI wrote AdvanceTurn method below
     public void AdvanceTurn(Character currentCharacter)
@@ -205,10 +207,15 @@ public class Battle
         //change it to no longer this character's turn
         battle.CurrentCharacter.IsTurn = false;
 
+        if (battle.IsOver)
+        {
+            return;
+        }
+
         //NEW CODE WRITTEN 12/30/2026
         //method that should end battle if the last Attack button click killed the last living character
         //in the CurrentCharacter's enemy Party.
-        battle.CheckBattleIsOver(battle);
+        //battle.CheckBattleIsOver(battle);
 
         AdvanceTurn(CurrentCharacter);
     }
