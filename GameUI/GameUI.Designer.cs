@@ -50,6 +50,7 @@
             lblCharacterEquippedGear = new Label();
             lblGameOverAnnouncer = new Label();
             lblTargetCharacterDefeated = new Label();
+            lblCharacterStdAtk = new Label();
             SuspendLayout();
             // 
             // lblHeroPartyChar1
@@ -173,7 +174,7 @@
             // 
             // btnStandardAtk
             // 
-            btnStandardAtk.Location = new Point(52, 498);
+            btnStandardAtk.Location = new Point(52, 545);
             btnStandardAtk.Name = "btnStandardAtk";
             btnStandardAtk.Size = new Size(205, 34);
             btnStandardAtk.TabIndex = 13;
@@ -183,7 +184,7 @@
             // 
             // btnDoNothing
             // 
-            btnDoNothing.Location = new Point(52, 562);
+            btnDoNothing.Location = new Point(52, 602);
             btnDoNothing.Name = "btnDoNothing";
             btnDoNothing.Size = new Size(205, 34);
             btnDoNothing.TabIndex = 14;
@@ -193,7 +194,7 @@
             // 
             // btnEquipGear
             // 
-            btnEquipGear.Location = new Point(52, 630);
+            btnEquipGear.Location = new Point(52, 660);
             btnEquipGear.Name = "btnEquipGear";
             btnEquipGear.Size = new Size(205, 34);
             btnEquipGear.TabIndex = 15;
@@ -204,7 +205,7 @@
             // lblCharacterDidNothing
             // 
             lblCharacterDidNothing.AutoSize = true;
-            lblCharacterDidNothing.Location = new Point(52, 294);
+            lblCharacterDidNothing.Location = new Point(52, 332);
             lblCharacterDidNothing.Name = "lblCharacterDidNothing";
             lblCharacterDidNothing.Size = new Size(393, 25);
             lblCharacterDidNothing.TabIndex = 16;
@@ -212,7 +213,7 @@
             // 
             // btnGearBasedAttack
             // 
-            btnGearBasedAttack.Location = new Point(52, 693);
+            btnGearBasedAttack.Location = new Point(52, 720);
             btnGearBasedAttack.Name = "btnGearBasedAttack";
             btnGearBasedAttack.Size = new Size(205, 34);
             btnGearBasedAttack.TabIndex = 17;
@@ -223,7 +224,7 @@
             // lblCharacterEquippedGear
             // 
             lblCharacterEquippedGear.AutoSize = true;
-            lblCharacterEquippedGear.Location = new Point(52, 335);
+            lblCharacterEquippedGear.Location = new Point(52, 380);
             lblCharacterEquippedGear.Name = "lblCharacterEquippedGear";
             lblCharacterEquippedGear.Size = new Size(517, 25);
             lblCharacterEquippedGear.TabIndex = 18;
@@ -232,7 +233,7 @@
             // lblGameOverAnnouncer
             // 
             lblGameOverAnnouncer.AutoSize = true;
-            lblGameOverAnnouncer.Location = new Point(52, 450);
+            lblGameOverAnnouncer.Location = new Point(52, 482);
             lblGameOverAnnouncer.Name = "lblGameOverAnnouncer";
             lblGameOverAnnouncer.Size = new Size(122, 25);
             lblGameOverAnnouncer.TabIndex = 19;
@@ -241,11 +242,20 @@
             // lblTargetCharacterDefeated
             // 
             lblTargetCharacterDefeated.AutoSize = true;
-            lblTargetCharacterDefeated.Location = new Point(52, 393);
+            lblTargetCharacterDefeated.Location = new Point(52, 432);
             lblTargetCharacterDefeated.Name = "lblTargetCharacterDefeated";
             lblTargetCharacterDefeated.Size = new Size(425, 25);
             lblTargetCharacterDefeated.TabIndex = 20;
             lblTargetCharacterDefeated.Text = "[TargetCharacter.CharacterName] has been defeated!";
+            // 
+            // lblCharacterStdAtk
+            // 
+            lblCharacterStdAtk.AutoSize = true;
+            lblCharacterStdAtk.Location = new Point(52, 292);
+            lblCharacterStdAtk.Name = "lblCharacterStdAtk";
+            lblCharacterStdAtk.Size = new Size(771, 25);
+            lblCharacterStdAtk.TabIndex = 21;
+            lblCharacterStdAtk.Text = "[CurrentCharacter.CharacterName] used [Character.StdAtk.AtkName] for [Atk.DmgDealt] damage";
             // 
             // GameUI
             // 
@@ -253,6 +263,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1609, 792);
+            Controls.Add(lblCharacterStdAtk);
             Controls.Add(lblTargetCharacterDefeated);
             Controls.Add(lblGameOverAnnouncer);
             Controls.Add(lblCharacterEquippedGear);
@@ -305,6 +316,7 @@
         private Label lblCharacterEquippedGear;
         private Label lblGameOverAnnouncer;
         private Label lblTargetCharacterDefeated;
+        private Label lblCharacterStdAtk;
     }
 }
 

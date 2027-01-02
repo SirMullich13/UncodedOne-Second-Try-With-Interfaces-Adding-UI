@@ -51,7 +51,7 @@ public class Battle
     //Action, which has no parameters.
     //but events can supply data as arguments to their listeners by using a delegate type that
     //includes parameters, like below. Where the delegate type is Action and the paramenter is Character.
-    public event Action<Character> CharacterTurnChanged;
+    public event Action? CharacterTurnChanged;
 
     //NEW CODE WRITTEN 12/26/2026
     //A WinForms Button.Click event uses the EventHandler delegate type for a Button.Click event.
@@ -99,7 +99,33 @@ public class Battle
     //advance to the next character's turn - Done (AdvanceTurn)
 
 
-    
+    //NEW CODE WRITTEN 1/2/2027
+    //check if a if the character having the actioned performed on them (the target) character is dead.
+    //If so, add them to their defeated party List, and remove them from the game.
+    public void MoveDeadCharacterToDefeatedParty(Character targetCharacter)
+    {
+        if (!targetCharacter.IsAlive)
+        {
+            //NEW CODE WRITTEN 1/1/2027
+            //if the dead Character is in Heroes party, add them to the DefeatedHeroes Party
+            //get the target's party and remove the target from that party's list of characters.
+            //Remove method modifies the target's Party List of characters collection.
+            //specifically the Remove method changes the target's List<Characters> Count from 2 to 1.
+            //and the target's Party has the Character formerly at index 1 moves to index 0.
+            if (GetPartyFor(targetCharacter) == Heroes)
+            {
+                DefeatedHeroes.Characters.Add(targetCharacter);
+            }
+            //otherwise add the dead Character to the DefeatedMonsters Party
+            else DefeatedMonsters.Characters.Add(targetCharacter);
+
+            //get the target's party and remove the target from that party's list of characters.
+            //you remove a Character at index 0 with Remove(item), the Character item formerly at index 1
+            //shifts left to index 0, and the List<Characters> Count drops from 2 to 1.
+            GetPartyFor(targetCharacter).Characters.Remove(targetCharacter);
+        }
+    }
+
 
     //Gemini AI wrote AdvanceTurn method below
     public void AdvanceTurn(Character currentCharacter)
@@ -153,7 +179,7 @@ public class Battle
         //FIRES the event of the characters turn changing
         //? ensures there's an actual character and not null. Stops a null exception.
         //if there is a character, it makes it the firstCharacter
-        CharacterTurnChanged?.Invoke(currentCharacter);
+        CharacterTurnChanged?.Invoke();
     }
 
     //NEW CODE WRITTEN 12/26/2026

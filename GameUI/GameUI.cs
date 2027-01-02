@@ -62,10 +62,25 @@ namespace GameUI
         }
 
         //methods
+
+        //NEW CODE WRITTEN 1/1/2027
+        //this is the event handler method that listens to when a character uses his standard attack
+        //and displays the attack name and damage to the UI control Label
+        public void HandleCharacterUsedStandardAttack(Character targetCharacter, AttackData data)
+        {
+            //Console.WriteLine($"{character.StandardAttack.AttackName} dealt {data.DamageDealt} damage to {_target.CharacterName}");
+            lblCharacterStdAtk.Text = $"{_battle.CurrentCharacter.CharacterName} used " +
+                $"{_battle.CurrentCharacter.StandardAttack.AttackName} on " +
+                $"{targetCharacter.CharacterName}. " +
+                $"{_battle.CurrentCharacter.StandardAttack.AttackName} did {data.DamageDealt} damage to " +
+                $"{targetCharacter.CharacterName}";
+        }
+
+
         //NEW CODE WRITTEN 12/28/2026
         //this is the event handler method that listens to when a character attacks with gear
         //and displays the attack name to the UI control Label
-        public void HandleCharacterUsedGearAttack(Character currentCharacter)
+        public void HandleCharacterUsedGearAttack()
         {
             lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName} used" +
                 $" {_battle.CurrentCharacter.EquippedGear?.GearAttack.AttackName} on" +
@@ -95,19 +110,28 @@ namespace GameUI
         }
 
         //NEW CODE WRITTEN 1/1/2027
-        //this is the event handler method that listens to when a character is killed by a gear attack
-        //i.e. reduced to 0 CurrentHP, and displays that message to the UI control Label
-        public void HandleCharacterDefeatedByGearAttack(Character targetCharacter)
+        //this is the event handler method that listens to when a character does nothing
+        //and displays the corresponding message to the UI control Label
+        public void HandleCharacterDidNothing()
         {
-            //Console.WriteLine($"{_target.CharacterName} has been defeated!");
-            lblTargetCharacterDefeated.Text = $"{targetCharacter.CharacterName} has been defeated!";
+            lblCharacterDidNothing.Text = $"{_battle.CurrentCharacter.CharacterName} did NOTHING";
         }
 
+        //this is the event handler method that listens to when a character is killed by a gear attack
+        //i.e. reduced to 0 CurrentHP, and displays that message to the UI control Label
+        public void HandleCharacterDefeated(Character targetCharacter)
+        {
+            if (!targetCharacter.IsAlive)
+            {
+                //Console.WriteLine($"{_target.CharacterName} has been defeated!");
+                lblTargetCharacterDefeated.Text = $"{targetCharacter.CharacterName} has been defeated!";
+            }
+        }
 
         //NEW CODE WRITTEN 12/28/2026
         //this is the event handler method that listens to when a character successfully equips gear
         //and displays that message to the UI control Label
-        public void HandleCharacterGearEquipped(Character currentCharacter)
+        public void HandleCharacterGearEquipped()
         {
             lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName.ToString()} equipped " +
                 $"{_battle.CurrentCharacter.EquippedGear?.GearName.ToString()}.";
@@ -115,14 +139,14 @@ namespace GameUI
 
         //this is the event handler method that listens to when a character moves their gear to inventory,
         //and displays that message to the UI control Label
-        public void HandleCharacterGearMovedToInventory(Character currentCharacter)
+        public void HandleCharacterGearMovedToInventory()
         {
-            lblCharacterEquippedGear.Text = $"moved {_battle.GetPartyFor(currentCharacter).GearCollection[^1].GearName.ToString()} to inventory.";
+            lblCharacterEquippedGear.Text = $"moved {_battle.GetPartyFor(_battle.CurrentCharacter).GearCollection[^1].GearName.ToString()} to inventory.";
         }
 
         //this is the event handler method that listens to when a character fails to equip gear,
         //and displays that message to the UI control Label
-        public void HandleCharacterFailedGearEquip(Character currentCharacter)
+        public void HandleCharacterFailedGearEquip()
         {
             lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName.ToString()} tried to equip gear, but no gear is available.";
         }
@@ -137,7 +161,7 @@ namespace GameUI
 
         //NEW CODE WRITTEN 12/23/2026
         //attach the event CharacterTurnChanged to the method below.
-        private void HandleCharacterTurnChanged(Character currentCharacter)
+        private void HandleCharacterTurnChanged()
         {
             //announce the character's turn
             lblActionConfirmation.Text = $"It is {_battle.CurrentCharacter?.CharacterName.ToString()}'s turn";
@@ -149,12 +173,18 @@ namespace GameUI
             if (_battle.IsOver)
             {
                 lblMonster1CurrentHP.Text = _battle.DefeatedMonsters.Characters[0].CurrentHitPoints.ToString();
-                MessageBox.Show($"Enemy Skeleton CurrentHP: {lblMonster1CurrentHP.Text}");
+
                 //NEW CODE WRITTEN 1/1/2027
+                //print debugging by temporarily suspending the program with a Message Box
+                MessageBox.Show($"Enemy Skeleton CurrentHP: {lblMonster1CurrentHP.Text}");
+
                 CheckForWinner();
             }
             else if (_battle.Heroes.Characters.Count == 1)
             {
+                //NEW CODE WRITTEN 1/2/2027
+                MessageBox.Show($"{_battle.DefeatedHeroes.Characters[0].CharacterName.ToString()} has been removed!");
+
                 //this method should also update currentHP of ALL characters on the screen
                 lblHero1CurrentHP.Text = _battle.DefeatedHeroes.Characters[0].CurrentHitPoints.ToString();
 
@@ -178,13 +208,7 @@ namespace GameUI
                 //update the UI to show the results of the attackAction (i.e. HP decremented)
                 lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
             }
-            else if (_battle.Monsters.Characters.Count == 0)
-            {
-                //NEW CODE WRITTEN 1/1/2027
-                //print debugging by temporarily suspending the program with a Message Box
-                MessageBox.Show($"Enemy Skeleton CurrentHP: {lblMonster1CurrentHP.Text}");
-                lblMonster1CurrentHP.Text = _battle.DefeatedMonsters.Characters[0].CurrentHitPoints.ToString();
-            }
+
         }
 
         private void btnStartGame_Click(object sender, EventArgs e)
@@ -192,6 +216,12 @@ namespace GameUI
             //when the game starts, the current HP of all characters should be displayed. UpdateUI() does this.
             //calling UpdateUI() here removes duplicate code.
             UpdateUI();
+
+            //remove text from the Label where the "Character.StandardAttack..." displays in UI
+            lblCharacterStdAtk.Text = "";
+
+            //remove text from the Label where "CharacterName has been defeated!" displays in UI
+            lblTargetCharacterDefeated.Text = "";
 
             //remove text from the game over Label that displays in UI
             lblGameOverAnnouncer.Text = "";
@@ -232,8 +262,14 @@ namespace GameUI
 
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
-            attack.PerformAction(_battle, _battle.CurrentCharacter);
 
+            //NEW CODE WRITTEN 1/1/2027
+            //SUBSCRIBE the HandleCharacterUsedStandardAttack method to the event
+            attack.CharacterUsedStandardAttack += HandleCharacterUsedStandardAttack;
+
+
+
+            attack.PerformAction(_battle, _battle.CurrentCharacter);
 
             CheckForWinner();
 
@@ -249,6 +285,13 @@ namespace GameUI
             //first, need to declare a variable and instantiate a new DoNothing action
             //now the DoNothing object needs to perform the action
             var doNothing = new DoNothingAction();
+
+            //NEW CODE WRITTEN 1/1/2027
+            //SUBSCRIBE the HandleCharacterDidNothing method to the event.
+            //you can subscribe inside a method, not just inside a constructor
+            doNothing.CharacterDidNothing += HandleCharacterDidNothing;
+
+
             //this method doesn't know about TrueProgrammer
             doNothing.PerformAction(_battle, _battle.CurrentCharacter);
 
@@ -301,11 +344,12 @@ namespace GameUI
             var gearBasedAttack = new GearBasedAttackAction(_battle.CurrentCharacter.EquippedGear.GearAttack,
                 _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
 
-            //SUBSCRIBE the HandleCharacterUsedGearAttack method to the event
+            //SUBSCRIBE the HandleCharacterUsedGearAttack event handler method to the event
             gearBasedAttack.CharacterUsedGearAttack += HandleCharacterUsedGearAttack;
 
-            //NEW CODE WRITTEN 1/1/2027
-            gearBasedAttack.CharacterDefeatedByGearAttack += HandleCharacterDefeatedByGearAttack;
+            //NEW CODE WRITTEN 1/2/2027
+            //SUBSCRIBES the HandleCharacterDefeated event handler method to the event
+            gearBasedAttack.CharacterDefeated += HandleCharacterDefeated;
 
 
             gearBasedAttack.PerformAction(_battle, _battle.CurrentCharacter);
